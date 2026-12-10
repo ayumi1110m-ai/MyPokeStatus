@@ -6,9 +6,9 @@
 <title>もしも私がポケモンだったら診断</title>
 <meta name="claude:search" content="スライダーと選択式の質問(約40〜50問)に答えると、性格に合わせたオリジナルのポケモン風ステータス(タイプ、種族値、せいかく、特性、技4つ)が出る診断ページ。既存キャラクターは出ず、回答から能力値や技を計算する。">
 <style>
-:root{--bg:#eef2f5;--fg:#16212b;--card:#fff;--mut:#5b6875;--bd:#d3dbe2;--bar:#dfe6ec;--acc:#3b6fd4;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161c;--fg:#e8eef3;--card:#1a232c;--mut:#98a6b3;--bd:#2c3945;--bar:#2a3641;--acc:#7da4f0}}
-:root[data-theme="dark"]{--bg:#10161c;--fg:#e8eef3;--card:#1a232c;--mut:#98a6b3;--bd:#2c3945;--bar:#2a3641;--acc:#7da4f0}
+:root{--bg:#eef2f5;--fg:#16212b;--card:#fff;--mut:#5b6875;--bd:#d3dbe2;--bar:#dfe6ec;--acc:#3b6fd4;--on:#fff;--up:#d93a3a;--dn:#3b6fd4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161c;--fg:#e8eef3;--card:#1a232c;--mut:#98a6b3;--bd:#2c3945;--bar:#2a3641;--acc:#7da4f0;--up:#ff7b7b;--dn:#7da4f0}}
+:root[data-theme="dark"]{--bg:#10161c;--fg:#e8eef3;--card:#1a232c;--mut:#98a6b3;--bd:#2c3945;--bar:#2a3641;--acc:#7da4f0;--up:#ff7b7b;--dn:#7da4f0}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;line-height:1.7}
@@ -40,6 +40,7 @@ input[type=range]{width:100%;margin:22px 0 4px;accent-color:var(--acc)}
 h2{font-size:1rem;margin:18px 0 6px}
 .mv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mv div{border:1px solid var(--bd);border-radius:10px;padding:8px 10px;border-left:6px solid var(--c)}
+.up{color:var(--up);font-weight:700}.dn{color:var(--dn);font-weight:700}
 .mv small{color:var(--mut);display:block}
 </style>
 </head>
@@ -157,12 +158,20 @@ function result(peek){
  ms.forEach(function(x){if(pick.length<4&&pick.indexOf(x)<0)pick.push(x)});
  var tg=Object.keys(W).sort(function(a,b){return W[b]-W[a]}).filter(function(g){return W[g]>0}).slice(0,2).map(function(g){return TG[g]});
  var c1=TY[t1][1],pills='<span class="pill" style="--c:'+c1+'">'+TY[t1][0]+'</span>'+(dual?'<span class="pill" style="--c:'+TY[t2][1]+'">'+TY[t2][0]+'</span>':'');
+ var sx='【もしも私がポケモンだったら】\n'+name+'は「'+ADJ[top]+TY[t1][0]+'ポケモン」\nタイプ: '+TY[t1][0]+(dual?' / '+TY[t2][0]:'')+'\n'+SN.map(function(n,k){return n+' '+st[k]}).join(' / ')+'(合計'+tot+')\nせいかく: '+nat+'('+SN[ri]+'↑ '+SN[li]+'↓)\nとくせい: '+ab.n+'\nわざ: '+pick.map(function(x){return x.m.n}).join(' / ')+'\n#もしもポケモン診断';
  var out='<div class="sheet" style="--tc:'+c1+'"><div class="head"><div style="font-size:.85rem;opacity:.9">'+ADJ[top]+TY[t1][0]+'ポケモン</div><div style="font-size:1.35rem;font-weight:800">'+esc(name)+'のステータス</div></div><div class="in"><p>'+pills+'</p>';
  st.forEach(function(v,k){out+='<div class="row"><span>'+SN[k]+'</span><b>'+v+'</b><div class="bar"><i data-w="'+Math.round(v/160*100)+'"></i></div></div>'});
- out+='<p class="mut" style="text-align:right;margin-top:8px">合計 '+tot+'</p><h2>せいかく</h2><p>'+nat+'('+SN[ri]+'が伸びやすく、'+SN[li]+'は控えめな傾向)</p><h2>とくせい</h2><div class="mv" style="grid-template-columns:1fr"><div style="--c:'+c1+'"><b>'+ab.n+'</b><small>'+ab.d+'</small></div></div><h2>わざ</h2><div class="mv">';
+ out+='<p class="mut" style="text-align:right;margin-top:8px">合計 '+tot+'</p><h2>せいかく</h2><p><b>'+nat+'</b>　<span class="up">'+SN[ri]+'↑</span>　<span class="dn">'+SN[li]+'↓</span></p><h2>とくせい</h2><div class="mv" style="grid-template-columns:1fr"><div style="--c:'+c1+'"><b>'+ab.n+'</b><small>'+ab.d+'</small></div></div><h2>わざ</h2><div class="mv">';
  pick.forEach(function(x){var m=x.m;out+='<div style="--c:'+TY[m.t][1]+'"><b>'+m.n+'</b><small>'+TY[m.t][0]+' / '+(m.c==="p"?"物理":m.c==="s"?"特殊":"変化")+'</small></div>'});
- out+='</div><h2>わざの好み</h2><p>'+SYN[sty]+'('+["一か八かの高威力・反動技を好む","安定した技や回復・守りを好む","駆け引きや搦め手を好む"][sty]+')</p><h2>ひとこと</h2><p>'+TOP[top]+'。'+LOW[low]+'。'+(tg.length?'「'+tg.join('」「')+'」な一匹です。':'')+'</p></div></div><button class="go" id="re">もう一度診断する</button>';
+ out+='</div><h2>わざの好み</h2><p>'+SYN[sty]+'('+["一か八かの高威力・反動技を好む","安定した技や回復・守りを好む","駆け引きや搦め手を好む"][sty]+')</p><h2>ひとこと</h2><p>'+TOP[top]+'。'+LOW[low]+'。'+(tg.length?'「'+tg.join('」「')+'」な一匹です。':'')+'</p></div></div><div class="card" style="margin-top:14px"><p style="margin:0 0 4px;font-weight:700">結果をシェアする</p><button class="btn" id="sh">シェアする</button><button class="btn" id="cp">結果をテキストでコピー</button><a class="btn" id="tw" target="_blank" rel="noopener" style="text-decoration:none">Xで投稿する</a><p class="mut" id="sm" style="margin:8px 0 0"></p></div><button class="go" id="re">もう一度診断する</button>';
  app.innerHTML=out;
+ var url=(typeof location!=="undefined"?location.href:"").split("#")[0];
+ function msg(t){var m=document.getElementById("sm");if(m)m.textContent=t}
+ function fb(){var t=document.createElement("textarea");t.value=sx+"\n"+url;document.body.appendChild(t);t.select();try{document.execCommand("copy");msg("コピーしました")}catch(e){msg("コピーできませんでした。結果の文章を長押ししてコピーしてください")}document.body.removeChild(t)}
+ function cpy(){try{navigator.clipboard.writeText(sx+"\n"+url).then(function(){msg("コピーしました")},fb)}catch(e){fb()}}
+ document.getElementById("sh").onclick=function(){try{if(navigator.share){navigator.share({title:"もしも私がポケモンだったら診断",text:sx,url:url}).catch(function(){})}else{cpy()}}catch(e){cpy()}};
+ document.getElementById("cp").onclick=cpy;
+ document.getElementById("tw").href="https://twitter.com/intent/tweet?text="+encodeURIComponent(sx)+"&url="+encodeURIComponent(url);
  setTimeout(function(){Array.prototype.forEach.call(app.querySelectorAll(".bar i"),function(e){e.style.width=e.dataset.w+"%"})},50);
  document.getElementById("re").onclick=start;
  window.scrollTo(0,0);
